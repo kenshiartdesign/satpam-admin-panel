@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="./logo-AKI.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="./logo-AKI.ico">
+    <link rel="apple-touch-icon" href="./logo-AKI.ico">
+    <!-- Viewport khusus mobile app agar pas di layar, tidak bisa di-zoom, dan mendukung notch HP -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Satpam Admin Panel</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Satpam Admin">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2913/2913520.png">
+
+    <style>
+        body, html { 
+            margin: 0; padding: 0; 
+            height: 100dvh; width: 100vw; 
+            overflow: hidden; 
+            background-color: #f1f5f9; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+        }
+        
+        /* Loading Screen */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+        .spinner {
+            border: 4px solid #e2e8f0; border-top: 4px solid #1e3a8a;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* 100dvh adalah kunci agar pas di layar HP tanpa terpotong address bar */
+        iframe { width: 100%; height: 100dvh; border: none; display: block; }
+
+        /* Tombol Install Floating */
+        #installBtn {
+            position: fixed; bottom: 20px; right: 20px;
+            background: linear-gradient(135deg, #1e3a8a, #1e40af);
+            color: white; border: none; padding: 12px 20px;
+            border-radius: 50px; font-weight: 600; font-size: 14px;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.4);
+            cursor: pointer; display: none; z-index: 10000;
+            align-items: center; gap: 8px;
+            transition: transform 0.2s;
+        }
+        #installBtn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="color: #475569; font-size: 14px; font-weight: 500;">Memuat Dashboard Satpam...</p>
+    </div>
+    
+    <!-- Tombol Install Aplikasi -->
+    <button id="installBtn">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        Install Aplikasi
+    </button>
+
+    <!-- Iframe ke Google Apps Script (URL Sudah Disesuaikan) -->
+    <iframe 
+        src="https://script.google.com/macros/s/AKfycbySOy0DGZWfuTLBjPQlgau1VSgOlMf9fi9z_Sx1jJAQDbI_Uyu5WXDEhDHqYOVpZJSM/exec?page=admin" 
+        onload="document.getElementById('loader').style.display='none';"
+        allow="camera; microphone; geolocation"
+    ></iframe>
+
+    <script>
+        // === LOGIKA PWA INSTALL ===
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault(); 
+            deferredPrompt = e;
+            installBtn.style.display = 'flex';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                installBtn.style.display = 'none';
+                deferredPrompt = null;
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installBtn.style.display = 'none';
+            deferredPrompt = null;
+        });
+    </script>
+</body>
+</html>
